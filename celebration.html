@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>दीपावली उत्सव | Fireworks Celebration</title>
+  <meta name="description" content="Diwali celebration page with CSS-only fireworks and festive wishes." />
+  <!-- Cloudflare Web Analytics (replace YOUR_TOKEN_HERE) -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "YOUR_TOKEN_HERE"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+  <style>
+    :root {
+      --sky-top: #180c3a;
+      --sky-bottom: #061327;
+      --gold: #ffd76f;
+      --gold-soft: #ffe6ac;
+      --text: #fff7d6;
+      --accent: #ffb300;
+      --red: #ff4d5a;
+      --blue: #6eb7ff;
+      --green: #6aff9f;
+      --violet: #c58cff;
+      --pink: #ff89c1;
+      --orange: #ff9b20;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(120% 120% at 50% 0%, var(--sky-top) 0%, var(--sky-bottom) 60%);
+      color: var(--text);
+      font-family: "Noto Sans Devanagari", "Mangal", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: relative; height: 100dvh; width: 100%; overflow: hidden; isolation: isolate;
+    }
+
+    /* Subtle starfield */
+    .stars, .stars::before, .stars::after {
+      content: ""; position: absolute; inset: 0; background-repeat: repeat; opacity: 0.4;
+      background-size: 220px 220px, 340px 340px, 420px 420px;
+      background-image:
+        radial-gradient(1px 1px at 10% 30%, rgba(255,255,255,0.9) 99%, transparent 100%),
+        radial-gradient(1px 1px at 72% 62%, rgba(255,255,255,0.8) 99%, transparent 100%),
+        radial-gradient(1px 1px at 46% 80%, rgba(255,255,255,0.7) 99%, transparent 100%);
+      animation: twinkle 7s ease-in-out infinite;
+    }
+    .stars::before { animation-duration: 9s; opacity: 0.35; filter: blur(0.3px); }
+    .stars::after { animation-duration: 11s; opacity: 0.3; filter: blur(0.6px); }
+    @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.65; } }
+
+    .groundGlow {
+      position: absolute; bottom: -10vh; left: 50%; transform: translateX(-50%);
+      width: 160vw; height: 40vh;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(255, 180, 70, 0.18), rgba(255, 180, 70, 0));
+      filter: blur(28px);
+      z-index: 0;
+    }
+
+    /* Fireworks container */
+    .fw { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+    /* Message container */
+    .text-wrap {
+      position: absolute; width: 100%; left: 0; top: 18%; text-align: center; z-index: 2; padding: 0 5vw;
+    }
+
+    .headline-hi {
+      display: inline-block;
+      font-weight: 800;
+      font-size: clamp(28px, 6vw, 68px);
+      letter-spacing: 0.5px;
+      color: var(--gold-soft);
+      text-shadow: 0 0 10px rgba(255, 225, 160, 0.8), 0 0 26px rgba(255, 190, 90, 0.6), 2px 2px 0 rgba(0,0,0,0.2);
+      transform: translateX(-120%);
+      opacity: 0;
+      animation: slideInLeft 1.3s ease-out 1.5s forwards, glowPulse 2.4s ease-in-out 1.5s infinite alternate;
+    }
+
+    @keyframes slideInLeft {
+      0% { transform: translateX(-120%); opacity: 0; }
+      60% { transform: translateX(12%); opacity: 1; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 10px rgba(255, 230, 170, 0.7), 0 0 24px rgba(255, 190, 90, 0.5); }
+      to { text-shadow: 0 0 16px rgba(255, 245, 200, 0.95), 0 0 38px rgba(255, 210, 120, 0.75); }
+    }
+
+    .wish {
+      position: absolute; left: 50%; top: 58%; transform: translateX(-50%);
+      width: min(960px, 88vw);
+      text-align: center;
+      font-size: clamp(14px, 2.6vw, 20px);
+      line-height: 1.7;
+      color: var(--gold);
+      text-shadow: 0 0 8px rgba(255, 210, 120, 0.6), 0 0 24px rgba(255, 170, 60, 0.35);
+      opacity: 0;
+      animation: fadeUp 1.2s ease 3s forwards;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    /* Firework: looping rockets in different colors (CSS-only) */
+    .rocket { position: absolute; bottom: 0; width: 10px; height: 24px; left: 50%; transform: translateX(-50%); border-radius: 4px; background: linear-gradient(180deg, #fff6d0 0%, #ffe19a 45%, #ffc14a 100%); box-shadow: 0 0 14px rgba(255,200,100,0.9), 0 0 28px rgba(255,150,40,0.35); }
+    .rocket::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 12px solid var(--accent); filter: drop-shadow(0 0 8px rgba(255,120,90,0.85)); }
+    .rocket::after { /* flickering flame under rocket */
+      content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      width: 10px; height: 14px; border-radius: 50% 50% 60% 60% / 60% 60% 40% 40%;
+      background: radial-gradient(45% 60% at 50% 40%, rgba(255,240,180,0.95) 0%, rgba(255,200,90,0.8) 55%, rgba(255,120,20,0.0) 100%);
+      filter: blur(0.2px) drop-shadow(0 0 10px rgba(255,190,90,0.9)) drop-shadow(0 0 20px rgba(255,150,40,0.6));
+      animation: flameFlicker 320ms ease-in-out infinite;
+      transform-origin: 50% 0%;
+    }
+    @keyframes flameFlicker {
+      0%   { transform: translateX(-50%) scale(1,1) translateY(0); opacity: 0.95; }
+      50%  { transform: translateX(calc(-50% + 0.5px)) scale(1.05,0.9) translateY(1px); opacity: 1; }
+      100% { transform: translateX(-50%) scale(0.95,1.05) translateY(0); opacity: 0.9; }
+    }
+    .trail { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 3px; height: 0; background: linear-gradient(180deg, rgba(255,220,150,0.95), rgba(255,150,40,0.0)); box-shadow: 0 0 12px rgba(255, 200, 100, 0.9), 0 0 26px rgba(255, 150, 40, 0.5); border-radius: 3px; }
+
+    /* Each group handles its own loop; all child animations share the same delay for sync */
+  .fw-group { position: absolute; bottom: 0; left: 50%; width: 0; height: 100%; --d: 0s; --sx1: 0vw; --sx2: 0vw; --T: 2.8s; --h: 66%; --hm: 34%; --y: 22%; }
+  .g1 { transform: translateX(-42vw); --d: 0s;   --sx1: -2vw;  --sx2: -6vw;  --T: 2.9s; --h: 64%; --hm: 32%; --y: 24%; }
+  .g2 { transform: translateX(-20vw); --d: .45s; --sx1: -1vw;  --sx2: -3.5vw;--T: 3.1s; --h: 70%; --hm: 36%; --y: 20%; }
+  .g3 { transform: translateX(0);     --d: .9s;  --sx1:  1vw;  --sx2:  3.5vw;--T: 2.7s; --h: 62%; --hm: 30%; --y: 26%; }
+  .g4 { transform: translateX(20vw);  --d: 1.35s;--sx1:  1.6vw; --sx2:  5vw;  --T: 3.0s; --h: 68%; --hm: 34%; --y: 22%; }
+  .g5 { transform: translateX(38vw);  --d: 1.8s; --sx1:  2vw;  --sx2:  6vw;  --T: 3.2s; --h: 72%; --hm: 36%; --y: 20%; }
+  .g6 { transform: translateX(-32vw); --d: 2.25s;--sx1: -1.6vw;--sx2: -5vw; --T: 2.8s; --h: 60%; --hm: 28%; --y: 28%; }
+  .g7 { transform: translateX(8vw);   --d: 2.7s; --sx1:  1.2vw;--sx2:  4vw;  --T: 3.3s; --h: 66%; --hm: 32%; --y: 22%; }
+  .g8 { transform: translateX(28vw);  --d: 3.15s;--sx1: -1vw;  --sx2: -3vw; --T: 2.6s; --h: 65%; --hm: 31%; --y: 23%; }
+
+    /* Apply the same delay to children so they stay in phase */
+    .fw-group .rocket,
+    .fw-group .trail,
+    .fw-group .burst,
+    .fw-group .particles,
+    .fw-group .shock { animation-delay: var(--d); }
+
+    /* Looping animations (single cycle handles launch->burst->fade) */
+  .fw-group .rocket  { animation: launchLoop var(--T, 2.8s) cubic-bezier(.16,.84,.41,.99) infinite; position: absolute; }
+  .fw-group .trail   { animation: growTrailLoop var(--T, 2.8s) linear infinite; }
+  .fw-group .burst   { animation: popLoop var(--T, 2.8s) ease-out infinite; }
+  .fw-group .particles { animation: explodeLoop var(--T, 2.8s) ease-out infinite; }
+  .fw-group .shock   { animation: waveLoop var(--T, 2.8s) ease-out infinite; }
+
+    @keyframes launchLoop {
+      0%   { bottom: 0;      transform: translate(calc(-50% + 0vw), 0);           opacity: 1; }
+      20%  { bottom: calc(var(--hm)); transform: translate(calc(-50% + calc(var(--sx1) * .6)), 0); opacity: 1; }
+      40%  { bottom: calc(var(--hm) + 6%); transform: translate(calc(-50% + var(--sx1)), 0); opacity: 1; }
+      58%  { bottom: var(--h); transform: translate(calc(-50% + var(--sx2)), 0); opacity: 1; }
+      62%  { bottom: var(--h); transform: translate(calc(-50% + var(--sx2)), 0); opacity: 0; }
+      100% { bottom: var(--h); transform: translate(calc(-50% + var(--sx2)), 0); opacity: 0; }
+    }
+    @keyframes growTrailLoop {
+      0%   { height: 0;    opacity: 1; }
+      55%  { height: 30vh; opacity: 0.95; }
+      62%  { height: 0;    opacity: 0; }
+      100% { height: 0;    opacity: 0; }
+    }
+
+    /* Burst center flash */
+  .burst { position: absolute; left: 0; top: var(--y, 22%); transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; opacity: 0; filter: blur(0.4px) drop-shadow(0 0 20px rgba(255, 200, 80, 0.9)); }
+    .g1 .burst, .g4 .burst, .g7 .burst { background: radial-gradient(circle, #fff6d5 0%, var(--red) 50%, transparent 60%); }
+    .g2 .burst, .g5 .burst, .g8 .burst { background: radial-gradient(circle, #fff6d5 0%, var(--blue) 50%, transparent 60%); }
+    .g3 .burst, .g6 .burst             { background: radial-gradient(circle, #fff6d5 0%, var(--green) 50%, transparent 60%); }
+
+    @keyframes popLoop {
+      0%, 57% { transform: translate(calc(-50% + var(--sx2)), -50%) scale(0.85); opacity: 0; }
+      60%     { transform: translate(calc(-50% + var(--sx2)), -50%) scale(1.2);  opacity: 1; }
+      70%     { transform: translate(calc(-50% + var(--sx2)), -50%) scale(1.1);  opacity: 0.9; }
+      100%    { transform: translate(calc(-50% + var(--sx2)), -50%) scale(1.35); opacity: 0; }
+    }
+    @keyframes flash { 0% { filter: brightness(1); } 50% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
+
+    /* Particles using box-shadow rings per color variant */
+  .particles { position: absolute; left: 0; top: var(--y, 22%); transform: translate(-50%, -50%); width: 6px; height: 6px; border-radius: 50%; opacity: 0; }
+    .g1 .particles, .g4 .particles, .g7 .particles { background: radial-gradient(circle, #fffbe8 0%, var(--pink) 55%, transparent 70%); box-shadow:
+        0 -18px 0 2px var(--pink), 12px -12px 0 2px var(--red), 18px 0 0 2px var(--orange), 12px 12px 0 2px var(--pink), 0 18px 0 2px var(--red), -12px 12px 0 2px var(--orange), -18px 0 0 2px var(--pink), -12px -12px 0 2px var(--red),
+        0 -34px 0 1px var(--pink), 24px -24px 0 1px var(--red), 34px 0 0 1px var(--orange), 24px 24px 0 1px var(--pink), 0 34px 0 1px var(--red), -24px 24px 0 1px var(--orange), -34px 0 0 1px var(--pink), -24px -24px 0 1px var(--red);
+      filter: drop-shadow(0 0 16px rgba(255, 120, 160, 0.95)); }
+    .g2 .particles, .g5 .particles, .g8 .particles { background: radial-gradient(circle, #fffbe8 0%, var(--blue) 55%, transparent 70%); box-shadow:
+        0 -18px 0 2px var(--blue), 12px -12px 0 2px #8dd6ff, 18px 0 0 2px var(--violet), 12px 12px 0 2px var(--blue), 0 18px 0 2px #8dd6ff, -12px 12px 0 2px var(--violet), -18px 0 0 2px var(--blue), -12px -12px 0 2px #8dd6ff,
+        0 -34px 0 1px var(--blue), 24px -24px 0 1px #8dd6ff, 34px 0 0 1px var(--violet), 24px 24px 0 1px var(--blue), 0 34px 0 1px #8dd6ff, -24px 24px 0 1px var(--violet), -34px 0 0 1px var(--blue), -24px -24px 0 1px #8dd6ff;
+      filter: drop-shadow(0 0 16px rgba(130, 180, 255, 0.95)); }
+    .g3 .particles, .g6 .particles { background: radial-gradient(circle, #fffbe8 0%, var(--green) 55%, transparent 70%); box-shadow:
+        0 -18px 0 2px var(--green), 12px -12px 0 2px #b9ffcf, 18px 0 0 2px var(--gold), 12px 12px 0 2px var(--green), 0 18px 0 2px #b9ffcf, -12px 12px 0 2px var(--gold), -18px 0 0 2px var(--green), -12px -12px 0 2px #b9ffcf,
+        0 -34px 0 1px var(--green), 24px -24px 0 1px #b9ffcf, 34px 0 0 1px var(--gold), 24px 24px 0 1px var(--green), 0 34px 0 1px #b9ffcf, -24px 24px 0 1px var(--gold), -34px 0 0 1px var(--green), -24px -24px 0 1px #b9ffcf;
+      filter: drop-shadow(0 0 16px rgba(160, 255, 180, 0.95)); }
+    @keyframes explodeLoop {
+      0%, 57% { transform: translate(calc(-50% + var(--sx2)), -50%) scale(0.6); opacity: 0; }
+      60%     { transform: translate(calc(-50% + var(--sx2)), -50%) scale(1.0); opacity: 1; }
+      100%    { transform: translate(calc(-50% + var(--sx2)), -50%) scale(2.6); opacity: 0; }
+    }
+
+    /* Expanding shockwave ring */
+  .shock { position: absolute; left: 0; top: var(--y, 22%); transform: translate(-50%, -50%); width: 6px; height: 6px; border-radius: 50%; opacity: 0; box-shadow: 0 0 0 0 rgba(255, 205, 100, 0.85), 0 0 30px 6px rgba(255, 170, 50, 0.35) inset; }
+    @keyframes waveLoop {
+      0%, 57% { width: 6px; height: 6px; opacity: 0; transform: translate(calc(-50% + var(--sx2)), -50%); box-shadow: 0 0 0 0 rgba(255,205,100,0.0), 0 0 16px 4px rgba(255, 180, 80, 0.0) inset; }
+      60%     { width: 6px; height: 6px; opacity: 0.85; transform: translate(calc(-50% + var(--sx2)), -50%); box-shadow: 0 0 0 0 rgba(255,205,100,0.85), 0 0 16px 4px rgba(255, 180, 80, 0.25) inset; }
+      100%    { width: 300px; height: 300px; opacity: 0; transform: translate(calc(-50% + var(--sx2)), -50%); box-shadow: 0 0 0 8px rgba(255,205,100,0), 0 0 28px 10px rgba(255, 180, 80, 0) inset; }
+    }
+
+    /* Back button */
+    .back {
+      position: fixed; top: 14px; left: 14px; z-index: 3;
+      text-decoration: none; color: #231500; background: linear-gradient(135deg, #fff2b0, #ffd36e 35%, #ffb520); border: 2px solid rgba(255,203,96,0.9);
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; box-shadow: 0 6px 18px rgba(255, 170, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+    .back:hover { box-shadow: 0 10px 26px rgba(255, 180, 0, 0.5), 0 0 24px rgba(255, 190, 80, 0.6) inset; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 460px) {
+      .text-wrap { top: 16%; }
+      .wish { top: 62%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html" aria-label="Go back">← Back</a>
+  <div class="scene" role="img" aria-label="Night sky with colorful fireworks">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="groundGlow" aria-hidden="true"></div>
+
+    <!-- Auto-play fireworks (CSS-only) -->
+    <div class="fw" aria-hidden="true">
+      <div class="fw-group g1">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g2">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g3">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g4">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g5">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g6">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g7">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+      <div class="fw-group g8">
+        <div class="rocket"><div class="trail"></div></div>
+        <div class="burst"></div>
+        <div class="particles"></div>
+        <div class="shock"></div>
+      </div>
+    </div>
+
+    <div class="text-wrap">
+      <div class="headline-hi" lang="hi">✨ शुभ दीपावली ✨</div>
+    </div>
+
+    <p class="wish" lang="hi">
+      आपकी मुस्कान इस दिवाली की सबसे उजली रोशनी है।<br/>
+      आपका घर हँसी से जगमगाए, आपका मन शांति से दमके,<br/>
+      और आपका जीवन अपने परिवार के साथ बिताए खूबसूरत पलों की चमक से भर उठे।<br/>
+      प्यार, अपनापन और असीम खुशियों से भरी दिवाली की हार्दिक शुभकामनाएँ।
+    </p>
+  </div>
+</body>
+</html>
